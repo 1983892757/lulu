@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>智慧医疗体检服务管理系统 | 交互式健康管理平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'PingFang SC', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: #f0f7ff;
+            padding: 24px 20px;
+            color: #1e293b;
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* 头部 */
+        .header {
+            background: linear-gradient(135deg, #0f2b3d 0%, #1b4a6e 100%);
+            border-radius: 32px;
+            padding: 24px 32px;
+            margin-bottom: 32px;
+            color: white;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+        }
+        .header h1 {
+            font-size: 1.9rem;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header h1:before {
+            content: "🏥";
+            font-size: 2rem;
+        }
+        .header p {
+            margin-top: 8px;
+            opacity: 0.85;
+            font-size: 0.95rem;
+        }
+
+        /* 卡片网格 */
+        .dashboard-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        /* 通用卡片 */
+        .card {
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            overflow: hidden;
+            transition: all 0.2s;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .card-header {
+            background: #ffffffea;
+            padding: 18px 28px;
+            border-bottom: 2px solid #e2edf7;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .card-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #1e4b6e, #2c6e9e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-primary {
+            background: #2c6e9e;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .btn-primary:hover {
+            background: #1f557d;
+            transform: translateY(-1px);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #b9d0e5;
+            padding: 6px 14px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 500;
+        }
+        .btn-outline:hover {
+            background: #eef4fa;
+        }
+        .btn-danger {
+            background: #e53e3e;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 6px 14px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .btn-danger:hover {
+            background: #c53030;
+        }
+        .btn-sm {
+            padding: 4px 12px;
+            font-size: 0.75rem;
+            border-radius: 30px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            text-align: left;
+            padding: 14px 12px;
+            border-bottom: 1px solid #eef2f6;
+            vertical-align: middle;
+        }
+        th {
+            background: #f8fafc;
+            font-weight: 600;
+            color: #2c3e4e;
+        }
+        .badge {
+            background: #e6f7e6;
+            color: #2e7d32;
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .badge-warning {
+            background: #fff3e0;
+            color: #c26b1a;
+        }
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .form-group {
+            flex: 1;
+            min-width: 140px;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #cfdfed;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2c6e9e;
+            box-shadow: 0 0 0 3px rgba(44,110,158,0.2);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 32px;
+            padding: 24px;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.2);
+        }
+        .modal-header {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        .flex-btns {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .checkbox-group {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #e2edf7;
+            border-radius: 20px;
+            padding: 12px;
+            background: #fefefe;
+        }
+        .checkbox-item {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .price-tag {
+            font-weight: 600;
+            color: #1f6e43;
+        }
+        .subnote {
+            font-size: 0.75rem;
+            color: #5e7e9e;
+            margin-top: 6px;
+        }
+        .action-icons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        @media (max-width: 780px) {
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+            th, td {
+                font-size: 0.8rem;
+                padding: 10px 6px;
+            }
+            .action-icons button {
+                font-size: 0.7rem;
+                padding: 4px 8px;
+            }
+        }
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #5e7e9e;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>智慧医疗体检服务管理系统</h1>
+        <p>交互式 · 体检项目配置 | 灵活套餐 | 预约跟踪 | 健康档案轻管理</p>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- 卡片1：体检项目管理 -->
+        <div class="card">
+            <div class="card-header">
+                <h2>📋 体检项目管理</h2>
+                <button class="btn-primary" id="openProjectModalBtn">+ 新增体检项目</button>
+            </div>
+            <div style="overflow-x: auto;">
+                <table id="projectTable">
+                    <thead>
+                        <tr><th>项目名称</th><th>价格(元)</th><th>描述</th><th style="width:100px">操作</th></tr>
+                    </thead>
+                    <tbody id="projectList"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 卡片2：体检套餐管理 -->
+        <div class="card">
+            <div class="card-header">
+                <h2>📦 体检套餐管理</h2>
+                <button class="btn-primary" id="openPackageModalBtn">+ 新增套餐</button>
+            </div>
+            <div style="overflow-x: auto;">
+                <table id="packageTable">
+                    <thead><tr><th>套餐名称</th><th>包含项目</th><th>总价(元)</th><th>操作</th></tr></thead>
+                    <tbody id="packageList"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 卡片3：预约登记 + 预约记录 -->
+        <div class="card">
+            <div class="card-header">
+                <h2>📅 体检预约登记</h2>
+                <span style="font-size:0.8rem; background:#eef2fa; padding:4px 12px; border-radius:40px;">快速登记新体检</span>
+            </div>
+            <div style="padding: 20px 24px; background: #fafdff; border-bottom: 1px solid #eef2f6;">
+                <form id="appointmentForm">
+                    <div class="form-row">
+                        <div class="form-group"><input type="text" id="patientName" placeholder="* 姓名" required></div>
+                        <div class="form-group"><input type="tel" id="patientPhone" placeholder="* 手机号" required></div>
+                        <div class="form-group"><select id="packageSelect" required><option value="">-- 选择体检套餐 --</option></select></div>
+                        <div class="form-group"><input type="date" id="appointmentDate" required></div>
+                        <div class="form-group"><button type="submit" class="btn-primary" style="width:100%">立即预约</button></div>
+                    </div>
+                </form>
+            </div>
+            <div class="card-header" style="border-top:1px solid #eef2f6;">
+                <h2>📋 体检预约记录 & 结果管理</h2>
+            </div>
+            <div style="overflow-x: auto;">
+                <table id="appointmentTable">
+                    <thead><tr><th>患者</th><th>联系方式</th><th>套餐</th><th>预约日期</th><th>状态</th><th>体检结果</th><th>操作</th></tr></thead>
+                    <tbody id="appointmentList"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <footer>🏥 数据存储于浏览器本地 | 支持增删改查 | 套餐与项目联动，删除受保护</footer>
+</div>
+
+<!-- 项目模态框 (新增/编辑) -->
+<div id="projectModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header" id="projectModalTitle">新增体检项目</div>
+        <input type="hidden" id="projectId">
+        <div class="form-group"><label>项目名称 *</label><input type="text" id="projectName" placeholder="例如：血常规"></div>
+        <div class="form-group"><label>价格(元) *</label><input type="number" id="projectPrice" step="1" placeholder="0"></div>
+        <div class="form-group"><label>描述</label><textarea id="projectDesc" rows="2" placeholder="项目简介"></textarea></div>
+        <div class="flex-btns"><button class="btn-outline" id="closeProjectModal">取消</button><button class="btn-primary" id="saveProjectBtn">保存</button></div>
+    </div>
+</div>
+
+<!-- 套餐模态框 -->
+<div id="packageModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header" id="packageModalTitle">新增套餐</div>
+        <input type="hidden" id="packageId">
+        <div class="form-group"><label>套餐名称 *</label><input type="text" id="packageName" placeholder="例如：基础体检包"></div>
+        <div class="form-group"><label>包含项目 (多选)</label><div id="packageItemsChecklist" class="checkbox-group"></div></div>
+        <div class="form-group"><label>套餐总价 (自动计算)</label><input type="text" id="packageTotalPrice" readonly style="background:#f0f2f5;"></div>
+        <div class="flex-btns"><button class="btn-outline" id="closePackageModal">取消</button><button class="btn-primary" id="savePackageBtn">保存套餐</button></div>
+    </div>
+</div>
+
+<script>
+    // ---------- 数据结构 ----------
+    let projects = [];      // {id, name, price, description}
+    let packages = [];      // {id, name, itemIds, totalPrice}
+    let appointments = [];  // {id, patientName, phone, packageId, appointmentDate, status, result}
+
+    // 辅助函数: 重新计算套餐总价
+    function calcPackageTotalPrice(itemIds) {
+        if (!itemIds.length) return 0;
+        let sum = 0;
+        for (let id of itemIds) {
+            const proj = projects.find(p => p.id == id);
+            if (proj) sum += proj.price;
+        }
+        return sum;
+    }
+
+    // 同步所有套餐的totalPrice (项目价格变动后调用)
+    function syncAllPackagesPrice() {
+        packages.forEach(pkg => {
+            pkg.totalPrice = calcPackageTotalPrice(pkg.itemIds);
+        });
+    }
+
+    // 保存至localStorage
+    function saveToLocal() {
+        localStorage.setItem('medical_projects', JSON.stringify(projects));
+        localStorage.setItem('medical_packages', JSON.stringify(packages));
+        localStorage.setItem('medical_appointments', JSON.stringify(appointments));
+    }
+
+    // 加载本地数据
+    function loadFromLocal() {
+        const proj = localStorage.getItem('medical_projects');
+        const pack = localStorage.getItem('medical_packages');
+        const app = localStorage.getItem('medical_appointments');
+        if (proj) projects = JSON.parse(proj);
+        if (pack) packages = JSON.parse(pack);
+        if (app) appointments = JSON.parse(app);
+        if (!projects.length) initDemoData();
+        // 保证套餐价格与项目同步
+        syncAllPackagesPrice();
+    }
+
+    // 演示数据
+    function initDemoData() {
+        projects = [
+            { id: 101, name: "血常规", price: 50, description: "基础血液分析" },
+            { id: 102, name: "尿常规", price: 40, description: "泌尿系统筛查" },
+            { id: 103, name: "肝功能", price: 80, description: "肝脏功能检查" },
+            { id: 104, name: "胸部DR", price: 100, description: "胸片正位" },
+        ];
+        packages = [
+            { id: 201, name: "基础健康包", itemIds: [101,102], totalPrice: 90 },
+            { id: 202, name: "职场精英包", itemIds: [101,102,103], totalPrice: 170 },
+            { id: 203, name: "全面深度包", itemIds: [101,102,103,104], totalPrice: 270 },
+        ];
+        syncAllPackagesPrice();
+        appointments = [
+            { id: 301, patientName: "张敏", phone: "13800001111", packageId: 201, appointmentDate: "2026-04-15", status: "completed", result: "各项指标正常，建议保持运动" },
+            { id: 302, patientName: "李华", phone: "13912345678", packageId: 202, appointmentDate: "2026-04-20", status: "pending", result: "" },
+        ];
+    }
+
+    // 渲染所有
+    function renderAll() {
+        renderProjectTable();
+        renderPackageTable();
+        renderAppointmentTable();
+        refreshPackageSelect();
+        saveToLocal();
+    }
+
+    // 渲染项目管理表格
+    function renderProjectTable() {
+        const tbody = document.getElementById('projectList');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        projects.forEach(proj => {
+            const row = tbody.insertRow();
+            row.insertCell(0).innerText = proj.name;
+            row.insertCell(1).innerHTML = `<span class="price-tag">¥${proj.price}</span>`;
+            row.insertCell(2).innerText = proj.description || '—';
+            const actionCell = row.insertCell(3);
+            actionCell.className = "action-icons";
+            const editBtn = document.createElement('button');
+            editBtn.innerText = '编辑';
+            editBtn.className = 'btn-outline btn-sm';
+            editBtn.onclick = () => openProjectModal(proj.id);
+            const delBtn = document.createElement('button');
+            delBtn.innerText = '删除';
+            delBtn.className = 'btn-danger btn-sm';
+            delBtn.onclick = () => deleteProject(proj.id);
+            actionCell.appendChild(editBtn);
+            actionCell.appendChild(delBtn);
+        });
+    }
+
+    // 删除项目前检查套餐引用
+    function deleteProject(projId) {
+        const usedInPackages = packages.some(pkg => pkg.itemIds.includes(projId));
+        if (usedInPackages) {
+            alert("⚠️ 该项目被套餐引用，请先修改或删除相关套餐后再操作。");
+            return;
+        }
+        if (confirm("确定删除该体检项目吗？")) {
+            projects = projects.filter(p => p.id !== projId);
+            syncAllPackagesPrice(); // 重新计算价格
+            renderAll();
+        }
+    }
+
+    // 打开项目模态框 (新增/编辑)
+    function openProjectModal(id = null) {
+        const modal = document.getElementById('projectModal');
+        const titleEl = document.getElementById('projectModalTitle');
+        const idInput = document.getElementById('projectId');
+        const nameInput = document.getElementById('projectName');
+        const priceInput = document.getElementById('projectPrice');
+        const descInput = document.getElementById('projectDesc');
+        if (id !== null) {
+            const proj = projects.find(p => p.id === id);
+            if (proj) {
+                titleEl.innerText = "编辑体检项目";
+                idInput.value = proj.id;
+                nameInput.value = proj.name;
+                priceInput.value = proj.price;
+                descInput.value = proj.description || '';
+            }
+        } else {
+            titleEl.innerText = "新增体检项目";
+            idInput.value = '';
+            nameInput.value = '';
+            priceInput.value = '';
+            descInput.value = '';
+        }
+        modal.style.display = 'flex';
+    }
+
+    // 保存项目
+    function saveProject() {
+        const idInput = document.getElementById('projectId').value;
+        const name = document.getElementById('projectName').value.trim();
+        const price = parseFloat(document.getElementById('projectPrice').value);
+        const desc = document.getElementById('projectDesc').value.trim();
+        if (!name || isNaN(price) || price < 0) {
+            alert("请正确填写项目名称和有效价格");
+            return;
+        }
+        if (idInput) {
+            const idx = projects.findIndex(p => p.id == idInput);
+            if (idx !== -1) {
+                projects[idx].name = name;
+                projects[idx].price = price;
+                projects[idx].description = desc;
+            }
+        } else {
+            const newId = Date.now() + Math.floor(Math.random() * 10000);
+            projects.push({ id: newId, name, price, description: desc });
+        }
+        syncAllPackagesPrice();
+        renderAll();
+        closeProjectModal();
+    }
+
+    function closeProjectModal() {
+        document.getElementById('projectModal').style.display = 'none';
+    }
+
+    // 套餐渲染
+    function renderPackageTable() {
+        const tbody = document.getElementById('packageList');
+        tbody.innerHTML = '';
+        packages.forEach(pkg => {
+            const projectNames = pkg.itemIds.map(id => {
+                const proj = projects.find(p => p.id === id);
+                return proj ? proj.name : '已移除项目';
+            }).join('、');
+            const row = tbody.insertRow();
+            row.insertCell(0).innerText = pkg.name;
+            row.insertCell(1).innerHTML = projectNames || '无项目';
+            row.insertCell(2).innerHTML = `<strong>¥${pkg.totalPrice}</strong>`;
+            const actionCell = row.insertCell(3);
+            actionCell.className = "action-icons";
+            const editBtn = document.createElement('button');
+            editBtn.innerText = '编辑';
+            editBtn.className = 'btn-outline btn-sm';
+            editBtn.onclick = () => openPackageModal(pkg.id);
+            const delBtn = document.createElement('button');
+            delBtn.innerText = '删除';
+            delBtn.className = 'btn-danger btn-sm';
+            delBtn.onclick = () => deletePackage(pkg.id);
+            actionCell.appendChild(editBtn);
+            actionCell.appendChild(delBtn);
+        });
+    }
+
+    function deletePackage(pkgId) {
+        const usedInApp = appointments.some(app => app.packageId === pkgId);
+        if (usedInApp) {
+            alert("❌ 该套餐存在关联的预约记录，无法删除。请先删除或修改相关预约。");
+            return;
+        }
+        if (confirm("删除套餐后不可恢复，确定删除？")) {
+            packages = packages.filter(p => p.id !== pkgId);
+            renderAll();
+        }
+    }
+
+    // 打开套餐模态框
+    function openPackageModal(id = null) {
+        const modal = document.getElementById('packageModal');
+        const titleEl = document.getElementById('packageModalTitle');
+        const idInput = document.getElementById('packageId');
+        const nameInput = document.getElementById('packageName');
+        const checklistDiv = document.getElementById('packageItemsChecklist');
+        const totalPriceInput = document.getElementById('packageTotalPrice');
+        
+        // 渲染项目多选框
+        function renderChecklist(selectedIds = []) {
+            checklistDiv.innerHTML = '';
+            if (projects.length === 0) {
+                checklistDiv.innerHTML = '<div style="color:gray">暂无体检项目，请先添加项目</div>';
+                return;
+            }
+            projects.forEach(proj => {
+                const label = document.createElement('label');
+                label.className = 'checkbox-item';
+                const cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.value = proj.id;
+                cb.checked = selectedIds.includes(proj.id);
+                cb.addEventListener('change', () => {
+                    const currentSelected = getSelectedIdsFromChecklist();
+                    totalPriceInput.value = calcPackageTotalPrice(currentSelected);
+                });
+                label.appendChild(cb);
+                label.appendChild(document.createTextNode(`${proj.name} (¥${proj.price})`));
+                checklistDiv.appendChild(label);
+            });
+        }
+        function getSelectedIdsFromChecklist() {
+            const checkboxes = checklistDiv.querySelectorAll('input[type="checkbox"]');
+            const selected = [];
+            checkboxes.forEach(cb => {
+                if (cb.checked) selected.push(parseInt(cb.value));
+            });
+            return selected;
+        }
+        if (id !== null) {
+            const pkg = packages.find(p => p.id === id);
+            if (pkg) {
+                titleEl.innerText = "编辑体检套餐";
+                idInput.value = pkg.id;
+                nameInput.value = pkg.name;
+                renderChecklist(pkg.itemIds);
+                totalPriceInput.value = pkg.totalPrice;
+            }
+        } else {
+            titleEl.innerText = "新增体检套餐";
+            idInput.value = '';
+            nameInput.value = '';
+            renderChecklist([]);
+            totalPriceInput.value = 0;
+        }
+        modal.style.display = 'flex';
+        // 临时保存刷新价格函数
+        window.__tempGetSelected = getSelectedIdsFromChecklist;
+    }
+
+    function savePackage() {
+        const idVal = document.getElementById('packageId').value;
+        const name = document.getElementById('packageName').value.trim();
+        const checklistDiv = document.getElementById('packageItemsChecklist');
+        const checkboxes = checklistDiv.querySelectorAll('input[type="checkbox"]');
+        const selectedIds = [];
+        checkboxes.forEach(cb => { if(cb.checked) selectedIds.push(parseInt(cb.value)); });
+        if (!name) { alert("请输入套餐名称"); return; }
+        if (selectedIds.length === 0) { alert("请至少选择一个体检项目"); return; }
+        const total = calcPackageTotalPrice(selectedIds);
+        if (idVal) {
+            const idx = packages.findIndex(p => p.id == idVal);
+            if (idx !== -1) {
+                packages[idx].name = name;
+                packages[idx].itemIds = selectedIds;
+                packages[idx].totalPrice = total;
+            }
+        } else {
+            const newId = Date.now() + Math.floor(Math.random() * 1000);
+            packages.push({ id: newId, name, itemIds: selectedIds, totalPrice: total });
+        }
+        renderAll();
+        closePackageModal();
+    }
+
+    function closePackageModal() {
+        document.getElementById('packageModal').style.display = 'none';
+    }
+
+    // 预约下拉刷新
+    function refreshPackageSelect() {
+        const select = document.getElementById('packageSelect');
+        if (!select) return;
+        select.innerHTML = '<option value="">-- 选择体检套餐 --</option>';
+        packages.forEach(pkg => {
+            const opt = document.createElement('option');
+            opt.value = pkg.id;
+            opt.innerText = `${pkg.name} (¥${pkg.totalPrice})`;
+            select.appendChild(opt);
+        });
+    }
+
+    // 新增预约
+    function addAppointment(event) {
+        event.preventDefault();
+        const name = document.getElementById('patientName').value.trim();
+        const phone = document.getElementById('patientPhone').value.trim();
+        const packageId = parseInt(document.getElementById('packageSelect').value);
+        const date = document.getElementById('appointmentDate').value;
+        if (!name || !phone || !packageId || !date) {
+            alert("请完整填写姓名、手机号、套餐和预约日期");
+            return;
+        }
+        const existPackage = packages.find(p => p.id === packageId);
+        if (!existPackage) {
+            alert("所选套餐无效，请重新选择");
+            return;
+        }
+        const newId = Date.now();
+        appointments.push({
+            id: newId,
+            patientName: name,
+            phone: phone,
+            packageId: packageId,
+            appointmentDate: date,
+            status: "pending",
+            result: ""
+        });
+        document.getElementById('appointmentForm').reset();
+        renderAll();
+    }
+
+    // 渲染预约表
+    function renderAppointmentTable() {
+        const tbody = document.getElementById('appointmentList');
+        tbody.innerHTML = '';
+        appointments.forEach(app => {
+            const packageObj = packages.find(p => p.id === app.packageId);
+            const packageName = packageObj ? packageObj.name : "已失效套餐";
+            const row = tbody.insertRow();
+            row.insertCell(0).innerText = app.patientName;
+            row.insertCell(1).innerText = app.phone;
+            row.insertCell(2).innerText = packageName;
+            row.insertCell(3).innerText = app.appointmentDate;
+            const statusCell = row.insertCell(4);
+            const statusSpan = document.createElement('span');
+            statusSpan.className = app.status === 'completed' ? 'badge' : 'badge-warning';
+            statusSpan.innerText = app.status === 'completed' ? '已完成' : '待体检';
+            statusCell.appendChild(statusSpan);
+            // 体检结果列
+            const resultCell = row.insertCell(5);
+            const resultInput = document.createElement('input');
+            resultInput.type = 'text';
+            resultInput.placeholder = '输入体检结论';
+            resultInput.value = app.result || '';
+            resultInput.style.width = '130px';
+            resultInput.style.marginRight = '6px';
+            const saveResultBtn = document.createElement('button');
+            saveResultBtn.innerText = '保存';
+            saveResultBtn.className = 'btn-outline btn-sm';
+            saveResultBtn.onclick = () => {
+                app.result = resultInput.value;
+                renderAll();
+            };
+            resultCell.appendChild(resultInput);
+            resultCell.appendChild(saveResultBtn);
+            // 操作列
+            const actionCell = row.insertCell(6);
+            actionCell.className = "action-icons";
+            const toggleBtn = document.createElement('button');
+            toggleBtn.innerText = app.status === 'completed' ? '↺ 重开' : '✓ 完成体检';
+            toggleBtn.className = 'btn-outline btn-sm';
+            toggleBtn.onclick = () => {
+                app.status = app.status === 'completed' ? 'pending' : 'completed';
+                renderAll();
+            };
+            const delAppBtn = document.createElement('button');
+            delAppBtn.innerText = '删除';
+            delAppBtn.className = 'btn-danger btn-sm';
+            delAppBtn.onclick = () => {
+                if(confirm("删除该预约记录?")) {
+                    appointments = appointments.filter(a => a.id !== app.id);
+                    renderAll();
+                }
+            };
+            actionCell.appendChild(toggleBtn);
+            actionCell.appendChild(delAppBtn);
+        });
+    }
+
+    // 全局初始化及事件绑定
+    document.addEventListener('DOMContentLoaded', () => {
+        loadFromLocal();
+        syncAllPackagesPrice();
+        renderAll();
+
+        // 模态框关闭事件
+        document.getElementById('closeProjectModal').onclick = closeProjectModal;
+        document.getElementById('saveProjectBtn').onclick = saveProject;
+        document.getElementById('closePackageModal').onclick = closePackageModal;
+        document.getElementById('savePackageBtn').onclick = savePackage;
+        window.onclick = (e) => {
+            if (e.target === document.getElementById('projectModal')) closeProjectModal();
+            if (e.target === document.getElementById('packageModal')) closePackageModal();
+        };
+        document.getElementById('openProjectModalBtn').onclick = () => openProjectModal();
+        document.getElementById('openPackageModalBtn').onclick = () => openPackageModal();
+        document.getElementById('appointmentForm').addEventListener('submit', addAppointment);
+    });
+</script>
+</body>
+</html>
